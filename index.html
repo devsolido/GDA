@@ -1372,7 +1372,7 @@
         }
         .notas-bimestres {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 4px;
             margin-bottom: 8px;
         }
@@ -1468,6 +1468,15 @@
         .btn-iniciar-semestre {
             background: linear-gradient(135deg, #c62828, #e53935);
             box-shadow: 0 4px 14px rgba(229, 57, 53, 0.24);
+        }
+        .btn-gerar-relatorio {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+        }
+        .notas-acoes {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
         .notas-disciplina-form button:disabled,
         .btn-iniciar-semestre:disabled { opacity: 0.6; cursor: wait; }
@@ -3848,9 +3857,14 @@
                             <input type="text" id="novaDisciplinaTurma" placeholder="Turma" maxlength="80" required aria-label="Turma" />
                             <button type="submit"><i class="fas fa-plus"></i> Adicionar disciplina</button>
                         </form>
-                        <button type="button" class="btn-iniciar-semestre" id="btnIniciarSemestre">
-                            <i class="fas fa-triangle-exclamation"></i> INICIAR 2027.1 · ZERAR TUDO
-                        </button>
+                        <div class="notas-acoes">
+                            <button type="button" class="btn-gerar-relatorio" onclick="gerarRelatorioAcademico()">
+                                <i class="fas fa-file-pdf"></i> GERAR RELATÓRIO PDF
+                            </button>
+                            <button type="button" class="btn-iniciar-semestre" id="btnIniciarSemestre">
+                                <i class="fas fa-triangle-exclamation"></i> INICIAR 2027.1 · ZERAR TUDO
+                            </button>
+                        </div>
                     </div>
                     <div class="notas-grid" id="notasContainer"></div>
                 </div>
@@ -4327,16 +4341,18 @@
                 .filter(v => !isNaN(v));
             const total = vals.reduce((acc, valor) => acc + valor, 0);
             const media = vals.length > 0 ? total / vals.length : 0;
+            const recuperacao = parseFloat(nota.rec);
             const aprovadoPorMedia = vals.length === 4 && media >= 7;
             const aprovadoAntecipado = vals.length > 0 && vals.length < 4 && total >= 28;
+            const aprovadoPorRecuperacao = vals.length === 4 && total < 28 && !isNaN(recuperacao) && recuperacao >= 7;
 
             let status = 'aguardando';
             let statusText = `⏳ ${vals.length}/4 bimestres`;
             let statusColor = vals.length < 4 ? 'var(--color-warning)' : 'var(--color-danger)';
 
-            if (aprovadoPorMedia || aprovadoAntecipado) {
+            if (aprovadoPorMedia || aprovadoAntecipado || aprovadoPorRecuperacao) {
                 status = 'aprovado';
-                statusText = aprovadoAntecipado ? '✅ Aprovado antecipado (28+ pontos — confirmar coordenação)' : '✅ Aprovado!';
+                statusText = aprovadoAntecipado ? '✅ Aprovado antecipado (28+ pontos — confirmar coordenação)' : aprovadoPorRecuperacao ? '✅ Aprovado em recuperação!' : '✅ Aprovado!';
                 statusColor = 'var(--color-success)';
             } else if (vals.length === 4) {
                 status = 'recuperacao';
@@ -4381,16 +4397,42 @@
                 return;
             }
             container.innerHTML = turmas.map(d => {
-                const nota = notas[d.cod] || { b1: '', b2: '', b3: '', b4: '' };
+                const nota = notas[d.cod] || { b1: '', b2: '', b3: '', b4: '', rec: '' };
                 const { vals, media, status, statusText, statusColor } = calcularStatusNotas(nota);
                 const meta = calcularMetaNotas(nota);
                 const finalizada = disciplinasFinalizadas[d.cod] === true;
                 return `<div class="notas-card ${meta.status === 'emergencia' ? 'emergencia' : ''}" data-codigo="${escapeHtmlAttribute(d.cod)}">
                     <div class="disciplina-nome">${escapeHtml(d.nome)} ${status === 'aprovado' ? '<span class="disciplina-aprovada" title="Disciplina aprovada" aria-label="Disciplina aprovada">X</span>' : ''}<span class="codigo">${escapeHtml(d.cod)}</span>${finalizada ? '<span class="disciplina-finalizada">Finalizada</span>' : ''}<span class="notas-professor">${escapeHtml(d.turma ? `Turma ${d.turma} · ` : '')}${escapeHtml(d.professor || '')}</span></div>
-                    <div class="notas-bimestres">${[1,2,3,4].map(b => `<div class="nota-bimestre"><div class="bimestre-label">${b}º Bim</div><input class="${meta.status === 'emergencia' && nota['b'+b] !== '' ? 'nota-critica' : ''}" type="text" inputmode="decimal" pattern="[0-9,.]*" value="${escapeHtmlAttribute(nota['b'+b] || '')}" onchange="atualizarNota('${d.cod}', 'b${b}', this.value, this)" oninput="validarNota(this); atualizarPreviaNota(this, 'b${b}')" placeholder="--" ${finalizada ? 'disabled' : ''} /></div>`).join('')}</div>
+                    <div class="notas-bimestres">${[1,2,3,4].map(b => `<div class="nota-bimestre"><div class="bimestre-label">${b}º Bim</div><input class="${meta.status === 'emergencia' && nota['b'+b] !== '' ? 'nota-critica' : ''}" type="text" inputmode="decimal" pattern="[0-9,.]*" value="${escapeHtmlAttribute(nota['b'+b] || '')}" onchange="atualizarNota('${d.cod}', 'b${b}', this.value, this)" oninput="validarNota(this); atualizarPreviaNota(this, 'b${b}')" placeholder="--" ${finalizada ? 'disabled' : ''} /></div>`).join('')}<div class="nota-bimestre"><div class="bimestre-label">Rec.</div><input type="text" inputmode="decimal" pattern="[0-9,.]*" value="${escapeHtmlAttribute(nota.rec || '')}" onchange="atualizarNota('${d.cod}', 'rec', this.value, this)" oninput="validarNota(this); atualizarPreviaNota(this, 'rec')" placeholder="--" ${finalizada ? 'disabled' : ''} /></div></div>
                     <div class="notas-resultado"><div class="resultado-principal"><span class="media ${status}">${vals.length > 0 ? media.toFixed(1) : '--'}</span><span style="font-size:11px;color:var(--color-text-muted);">${vals.length}/4 bimestres</span><span style="font-size:10px;font-weight:600;color:${statusColor};">${statusText}</span></div><div class="notas-meta ${meta.status}" aria-live="polite">${meta.texto}</div></div>
                 </div>`;
             }).join('');
+        }
+
+        function gerarRelatorioAcademico() {
+            if (turmas.length === 0) {
+                mostrarToast('Adicione disciplinas antes de gerar o relatório.', 'aviso');
+                return;
+            }
+            const linhas = turmas.map(d => {
+                const nota = notas[d.cod] || { b1: '', b2: '', b3: '', b4: '', rec: '' };
+                const calculo = calcularStatusNotas(nota);
+                const valor = campo => campo ? String(campo).replace('.', ',') : '--';
+                return `<tr>
+                    <td>${escapeHtml(d.nome)}<br><small>${escapeHtml(d.cod)} · ${escapeHtml(d.turma || '')}</small></td>
+                    <td>${valor(nota.b1)}</td><td>${valor(nota.b2)}</td><td>${valor(nota.b3)}</td><td>${valor(nota.b4)}</td>
+                    <td>${valor(nota.rec)}</td><td>${escapeHtml(calculo.statusText)}</td>
+                </tr>`;
+            }).join('');
+            const janela = window.open('', '_blank', 'width=900,height=700');
+            if (!janela) {
+                mostrarToast('Permita pop-ups para gerar o PDF.', 'aviso');
+                return;
+            }
+            janela.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório Acadêmico - ${escapeHtml(document.getElementById('semestreAtual')?.textContent || '')}</title><style>
+                body{font-family:Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px;margin:0}h2{font-size:13px;color:#555;font-weight:normal;margin:6px 0 20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #aaa;padding:8px;text-align:center}th{background:#eee}td:first-child{text-align:left}.info{margin:14px 0;font-size:11px;color:#555}@media print{@page{size:A4 portrait;margin:12mm}body{margin:0}}
+            </style></head><body><h1>Relatório Acadêmico do Semestre</h1><h2>${escapeHtml(document.getElementById('semestreAtual')?.textContent || 'Semestre atual')} · Gerado em ${new Date().toLocaleDateString('pt-BR')}</h2><table><thead><tr><th>Disciplina</th><th>1º Bim</th><th>2º Bim</th><th>3º Bim</th><th>4º Bim</th><th>Rec.</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table><p class="info">Documento gerado pelo GDA. Média mínima: 7,0 ou 28 pontos nos bimestres. Recuperação aprovada a partir de 7,0.</p><script>window.onload=function(){window.print()}<\/script></body></html>`);
+            janela.document.close();
         }
 
         function atualizarPreviaNota(inputEl, bimestre) {
@@ -4971,7 +5013,7 @@
                 if (inputEl) inputEl.value = nota[bimestre] || '';
                 return;
             }
-            if (!notas[cod]) notas[cod] = { b1: '', b2: '', b3: '', b4: '' };
+            if (!notas[cod]) notas[cod] = { b1: '', b2: '', b3: '', b4: '', rec: '' };
             notas[cod][bimestre] = valorLimpo;
             saveData('gda_notas', notas);
             renderTurmas();

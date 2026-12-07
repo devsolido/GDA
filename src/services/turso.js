@@ -155,21 +155,28 @@ async function ensureNotasSchema() {
       b2 TEXT NOT NULL DEFAULT '',
       b3 TEXT NOT NULL DEFAULT '',
       b4 TEXT NOT NULL DEFAULT '',
+      rec TEXT NOT NULL DEFAULT '',
       updated_at TEXT NOT NULL
     )
   `);
+  try {
+    await database.execute("ALTER TABLE gda_notas ADD COLUMN rec TEXT NOT NULL DEFAULT ''");
+  } catch (error) {
+    if (!String(error?.message || '').toLowerCase().includes('duplicate column')) throw error;
+  }
   return database;
 }
 
 async function getNotas() {
   const database = await ensureNotasSchema();
-  const result = await database.execute('SELECT codigo, b1, b2, b3, b4 FROM gda_notas');
+  const result = await database.execute('SELECT codigo, b1, b2, b3, b4, rec FROM gda_notas');
   if (result.rows.length) {
     return Object.fromEntries(result.rows.map((row) => [row.codigo, {
       b1: row.b1,
       b2: row.b2,
       b3: row.b3,
-      b4: row.b4
+      b4: row.b4,
+      rec: row.rec || ''
     }]));
   }
 
@@ -188,10 +195,10 @@ async function setNotas(notas) {
     { sql: 'DELETE FROM gda_notas', args: [] },
     ...entries.map(([codigo, nota]) => ({
       sql: `
-        INSERT INTO gda_notas (codigo, b1, b2, b3, b4, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO gda_notas (codigo, b1, b2, b3, b4, rec, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
-      args: [codigo, nota.b1 || '', nota.b2 || '', nota.b3 || '', nota.b4 || '', now]
+      args: [codigo, nota.b1 || '', nota.b2 || '', nota.b3 || '', nota.b4 || '', nota.rec || '', now]
     })),
     { sql: 'DELETE FROM gda_sync_data WHERE key = ?', args: ['gda_notas'] }
   ], 'write');
