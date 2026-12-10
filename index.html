@@ -281,6 +281,14 @@
         .toast.erro { background: var(--color-danger); color: #fff; }
         .toast.aviso { background: var(--color-warning); color: #fff; }
         .toast.info { background: var(--color-secondary); color: var(--color-text); border-color: var(--color-border); }
+        .celebracao-confete {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99998;
+            pointer-events: none;
+        }
         .app-header {
             position: fixed;
             top: 0;
@@ -3426,6 +3434,7 @@
         let tipoPresencaAtual = 'presente';
         let filtroAtividadesAtual = 'todas';
         let toastBoasVindasExibido = false;
+        let festaFimDeAnoDisparada = false;
         const diasLetivos20262 = [
             '2026-10-08', '2026-10-09', '2026-10-14', '2026-10-15', '2026-10-16',
             '2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23',
@@ -3689,6 +3698,54 @@
             toast.textContent = msg;
             container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, duracao);
+        }
+        function celebrarConquista(mensagem) {
+            mostrarToast(mensagem, 'sucesso', 6000);
+            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+            const canvas = document.createElement('canvas');
+            const contexto = canvas.getContext('2d');
+            if (!contexto) return;
+            canvas.className = 'celebracao-confete';
+            canvas.setAttribute('aria-hidden', 'true');
+
+            const escala = Math.min(window.devicePixelRatio || 1, 2);
+            const largura = window.innerWidth;
+            const altura = window.innerHeight;
+            canvas.width = largura * escala;
+            canvas.height = altura * escala;
+            contexto.scale(escala, escala);
+            document.body.appendChild(canvas);
+
+            const cores = ['#ffb300', '#4caf50', '#42a5f5', '#ef5350', '#fff176'];
+            const particulas = Array.from({ length: 120 }, () => ({
+                x: Math.random() * largura,
+                y: -Math.random() * altura * 0.6,
+                velocidadeX: (Math.random() - 0.5) * 3,
+                velocidadeY: 2 + Math.random() * 4,
+                tamanho: 4 + Math.random() * 5,
+                rotacao: Math.random() * Math.PI,
+                giro: (Math.random() - 0.5) * 0.15,
+                cor: cores[Math.floor(Math.random() * cores.length)]
+            }));
+            const inicio = performance.now();
+            function animar(agora) {
+                contexto.clearRect(0, 0, largura, altura);
+                particulas.forEach(particula => {
+                    particula.x += particula.velocidadeX;
+                    particula.y += particula.velocidadeY;
+                    particula.rotacao += particula.giro;
+                    contexto.save();
+                    contexto.translate(particula.x, particula.y);
+                    contexto.rotate(particula.rotacao);
+                    contexto.fillStyle = particula.cor;
+                    contexto.fillRect(-particula.tamanho / 2, -particula.tamanho / 2, particula.tamanho, particula.tamanho * 1.6);
+                    contexto.restore();
+                });
+                if (agora - inicio < 4500) requestAnimationFrame(animar);
+                else canvas.remove();
+            }
+            requestAnimationFrame(animar);
         }
         function getSaudacao() { const h = parseInt(getPartesMaraba().hora, 10); if (h < 12) return 'Bom dia'; if (h < 18) return 'Boa tarde'; return 'Boa noite'; }
         function getEmojiSaudacao() { const h = parseInt(getPartesMaraba().hora, 10); if (h < 12) return '🌅'; if (h < 18) return '☀️'; return '🌙'; }
@@ -4344,7 +4401,11 @@
             const recuperacao = parseFloat(nota.rec);
             const aprovadoPorMedia = vals.length === 4 && media >= 7;
             const aprovadoAntecipado = vals.length > 0 && vals.length < 4 && total >= 28;
-            const aprovadoPorRecuperacao = vals.length === 4 && total < 28 && !isNaN(recuperacao) && recuperacao >= 7;
+            const mediaFinalRecuperacao = vals.length === 4 && !isNaN(recuperacao)
+                ? (media + recuperacao) / 2
+                : null;
+            const aprovadoPorRecuperacao = vals.length === 4 && total < 28
+                && recuperacao >= 7 && mediaFinalRecuperacao >= 7;
 
             let status = 'aguardando';
             let statusText = `⏳ ${vals.length}/4 bimestres`;
@@ -4352,11 +4413,13 @@
 
             if (aprovadoPorMedia || aprovadoAntecipado || aprovadoPorRecuperacao) {
                 status = 'aprovado';
-                statusText = aprovadoAntecipado ? '✅ Aprovado antecipado (28+ pontos — confirmar coordenação)' : aprovadoPorRecuperacao ? '✅ Aprovado em recuperação!' : '✅ Aprovado!';
+                statusText = aprovadoAntecipado ? '✅ Aprovado antecipado (28+ pontos — confirmar coordenação)' : aprovadoPorRecuperacao ? `✅ Aprovado em recuperação (MF: ${mediaFinalRecuperacao.toFixed(1)})!` : '✅ Aprovado!';
                 statusColor = 'var(--color-success)';
             } else if (vals.length === 4) {
                 status = 'recuperacao';
-                statusText = `🔴 Recuperação (MA: ${media.toFixed(1)})`;
+                statusText = mediaFinalRecuperacao === null
+                    ? `🔴 Recuperação (MA: ${media.toFixed(1)})`
+                    : `🔴 Recuperação (MF: ${mediaFinalRecuperacao.toFixed(1)}${recuperacao < 7 ? ', prova final < 7' : ''})`;
                 statusColor = 'var(--color-danger)';
             }
 
@@ -4431,7 +4494,7 @@
             }
             janela.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório Acadêmico - ${escapeHtml(document.getElementById('semestreAtual')?.textContent || '')}</title><style>
                 body{font-family:Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px;margin:0}h2{font-size:13px;color:#555;font-weight:normal;margin:6px 0 20px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #aaa;padding:8px;text-align:center}th{background:#eee}td:first-child{text-align:left}.info{margin:14px 0;font-size:11px;color:#555}@media print{@page{size:A4 portrait;margin:12mm}body{margin:0}}
-            </style></head><body><h1>Relatório Acadêmico do Semestre</h1><h2>${escapeHtml(document.getElementById('semestreAtual')?.textContent || 'Semestre atual')} · Gerado em ${new Date().toLocaleDateString('pt-BR')}</h2><table><thead><tr><th>Disciplina</th><th>1º Bim</th><th>2º Bim</th><th>3º Bim</th><th>4º Bim</th><th>Rec.</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table><p class="info">Documento gerado pelo GDA. Média mínima: 7,0 ou 28 pontos nos bimestres. Recuperação aprovada a partir de 7,0.</p><script>window.onload=function(){window.print()}<\/script></body></html>`);
+            </style></head><body><h1>Relatório Acadêmico do Semestre</h1><h2>${escapeHtml(document.getElementById('semestreAtual')?.textContent || 'Semestre atual')} · Gerado em ${new Date().toLocaleDateString('pt-BR')}</h2><table><thead><tr><th>Disciplina</th><th>1º Bim</th><th>2º Bim</th><th>3º Bim</th><th>4º Bim</th><th>Rec.</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table><p class="info">Documento gerado pelo GDA. Média mínima: 7,0 ou 28 pontos nos bimestres. Na recuperação, a prova final deve ser igual ou superior a 7,0 e a média entre a prova final e a média dos quatro bimestres também deve ser igual ou superior a 7,0.</p><script>window.onload=function(){window.print()}<\/script></body></html>`);
             janela.document.close();
         }
 
@@ -5013,9 +5076,16 @@
                 if (inputEl) inputEl.value = nota[bimestre] || '';
                 return;
             }
+            const disciplina = turmas.find(item => item.cod === cod);
+            const nomeNormalizado = disciplina?.nome?.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() || '';
+            const ehMatematica = nomeNormalizado.includes('matematica');
+            const estavaAprovado = ehMatematica && calcularStatusNotas(notas[cod] || {}).status === 'aprovado';
             if (!notas[cod]) notas[cod] = { b1: '', b2: '', b3: '', b4: '', rec: '' };
             notas[cod][bimestre] = valorLimpo;
             saveData('gda_notas', notas);
+            if (ehMatematica && !estavaAprovado && calcularStatusNotas(notas[cod]).status === 'aprovado') {
+                celebrarConquista('Parabéns! Você passou em Matemática!');
+            }
             renderTurmas();
             renderNotas();
             renderTelaInicial();
@@ -5195,6 +5265,10 @@
         function updateClockDisplay() {
             const now = new Date();
             const p = getPartesMaraba(now);
+            if (!festaFimDeAnoDisparada && p.mes === '12' && parseInt(p.dia, 10) >= 18) {
+                festaFimDeAnoDisparada = true;
+                celebrarConquista('O ano letivo chegou ao fim! Boas festas!');
+            }
             const countdown = document.getElementById('decemberCountdown');
             if (countdown) countdown.textContent = formatarContagemDezembro(now.getTime());
 
@@ -5583,6 +5657,7 @@
         window.validarNota = validarNota;
         window.atualizarNota = atualizarNota;
         window.atualizarPreviaNota = atualizarPreviaNota;
+        window.gerarRelatorioAcademico = gerarRelatorioAcademico;
         window.alternarDisciplinaFinalizada = alternarDisciplinaFinalizada;
         window.novaFrase = novaFrase;
         window.adicionarParticipante = adicionarParticipante;
