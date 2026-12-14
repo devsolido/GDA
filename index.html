@@ -915,40 +915,6 @@
         }
         .clock-hero .time { font-size: 20px; font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; }
         .clock-hero .seconds { font-size: 14px; color: var(--color-text-muted); font-weight: 400; min-width: 24px; }
-        .quote-card {
-            background: var(--color-card);
-            border-radius: var(--radius);
-            padding: 14px 16px;
-            border: 1px solid var(--color-border);
-            margin-bottom: 12px;
-            position: relative;
-        }
-        .quote-icon { font-size: 16px; color: var(--color-accent); opacity: 0.4; margin-right: 8px; }
-        .quote-card blockquote {
-            font-size: 14px;
-            font-style: italic;
-            color: var(--color-text);
-            margin: 4px 0;
-            line-height: 1.5;
-            padding-right: 60px;
-        }
-        .quote-author { font-size: 11px; color: var(--color-text-muted); display: block; margin-top: 4px; }
-        .btn-new-quote {
-            position: absolute;
-            top: 10px;
-            right: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--color-border);
-            color: var(--color-text-muted);
-            padding: 4px 10px;
-            border-radius: 16px;
-            font-size: 10px;
-            cursor: pointer;
-            transition: var(--transition);
-            font-family: 'Inter', sans-serif;
-            min-height: 32px;
-        }
-        .btn-new-quote:active { background: rgba(255, 179, 0, 0.1); color: var(--color-accent); }
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -2431,8 +2397,6 @@
             .date-day { font-size: 12px; }
             .clock-hero .time { font-size: 17px; }
             .clock-hero .seconds { font-size: 12px; }
-            .quote-card blockquote { font-size: 12px; padding-right: 50px; }
-            .btn-new-quote { top: 8px; right: 8px; font-size: 9px; padding: 3px 8px; min-height: 28px; }
             #page-presenca .section-title {
                 display: flex;
                 flex-wrap: nowrap;
@@ -2782,18 +2746,6 @@
         }
         .clock-hero .time { color: #f4c45e; }
         .clock-hero .seconds { color: #c0d3ca; }
-        .quote-card {
-            margin-bottom: 18px;
-            padding: 17px 20px;
-            border: 1px solid #efdfb8;
-            border-left: 4px solid #e5a929;
-            border-radius: 8px;
-            background: #fffaf0;
-        }
-        .quote-icon { color: #bd841a; }
-        .quote-card blockquote { color: #394840; font-size: 14px; }
-        .quote-author { color: #7b887f; }
-        .btn-new-quote { background: #fff; border-color: #eadcb9; color: #6e6a5e; }
         .achievements, .progress-hero { margin: 0 0 16px; padding: 18px; }
         .section-label { color: #173b35; font-size: 15px !important; margin-bottom: 12px; }
         .achievement-grid { gap: 10px; }
@@ -2908,7 +2860,6 @@
             .greeting-section { align-items: flex-start; }
             .date-info { text-align: left; width: 100%; padding-left: 36px; }
             .clock-hero { margin-top: 12px; }
-            .quote-card { padding: 15px; }
             .achievements, .progress-hero { padding: 14px; }
             .achievement-card { padding: 10px; }
             .section-title { font-size: 17px; gap: 7px; }
@@ -3038,15 +2989,8 @@
         .greeting-subtitle, .date-full, .aulas-hoje, .clock-hero .seconds { color: #eeedff; }
         .date-day, .clock-hero .time { color: #fff0a8; }
         .clock-hero { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.14); }
-        .quote-card {
-            background: linear-gradient(110deg, #fff9fd, #f5f2ff);
-            border-color: #ead9f2;
-            border-left-color: #d779bd;
-        }
-        .quote-card blockquote { color: #4d4666; }
-        .quote-icon { color: #c65ca4; }
-        .quote-author, .achievement-label, .stat-card .label { color: var(--color-text-muted); }
-        .btn-new-quote, .clock-hero, .countdown-item, .achievement-card, .progress-message,
+        .achievement-label, .stat-card .label { color: var(--color-text-muted); }
+        .clock-hero, .countdown-item, .achievement-card, .progress-message,
         .table-search, .table-search input { background-color: #f7f7ff; }
         .achievement-card { border-color: var(--color-border); }
         .achievement-value, .stat-card .number, .progress-percent, .info-value.highlight { color: #4f62cb; }
@@ -3296,17 +3240,6 @@
             background: rgba(255,255,255,.15);
         }
         .clock-hero .time { font-size: 24px; }
-        .quote-card {
-            min-height: 98px;
-            margin-bottom: 20px;
-            padding: 20px 24px;
-            border: 1px solid #edd8f2;
-            border-left: 5px solid #d779bd;
-            border-radius: 18px;
-            box-shadow: 0 8px 18px rgba(130, 91, 151, .07);
-        }
-        .quote-card blockquote { font-size: 15px; }
-        .quote-icon { font-size: 19px; }
         .achievements, .progress-hero { margin-bottom: 20px; padding: 22px; }
         .section-label { font-size: 16px !important; }
         .achievement-grid { gap: 14px; }
@@ -3447,7 +3380,6 @@
             .welcome-hero { min-height: 0; padding: 22px 20px; border-radius: 21px; }
             .greeting-title { font-size: 24px; }
             .date-info { text-align: left; }
-            .quote-card { padding: 17px; }
             .achievements, .progress-hero { padding: 17px; }
             .stat-card { min-height: 86px; padding: 13px 10px; }
             .stat-card .number { font-size: 24px; }
@@ -3479,6 +3411,63 @@
             .bottom-nav .nav-items { gap: 1px; }
             .bottom-nav .nav-item { font-size: 8px; }
         }
+        .container, #pageContainer, .page, form, .card, .table-wrapper { min-width: 0; }
+        .section-title .badge { max-width: 100%; overflow-wrap: anywhere; }
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+        .achievement-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+        .checklist-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+        .atividades-grid, .presenca-grid, .atendimentos-grid, .assuntos-grid, .avaliacoes-grid, .notas-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        }
+        .presenca-stats { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+        .progress-container {
+            display: grid;
+            grid-template-columns: 120px minmax(0, 1fr);
+            align-items: center;
+            gap: 18px 24px;
+        }
+        .progress-info { min-width: 0; gap: 8px 18px; }
+        .progress-message { grid-column: 1 / -1; margin-top: 0; }
+        .notas-controles { grid-template-columns: minmax(0, 1fr); }
+        .notas-disciplina-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+        .notas-acoes { flex-direction: row; flex-wrap: wrap; }
+        .notas-acoes button { flex: 1 1 190px; }
+        .relatorio-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .relatorio-form > *, .notas-disciplina-form > *, .notas-acoes > * { min-width: 0; }
+        #assuntoForm > div:first-child {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+        }
+        #page-presenca .section-title > button { margin-left: 0 !important; flex: 0 1 auto; }
+        .table-wrapper { overflow-x: auto; overscroll-behavior-x: contain; }
+        table { min-width: 640px; }
+        .countdown-container { min-width: 0; }
+        @media (max-width: 768px) {
+            .app-header { gap: 8px; }
+            .countdown-container { display: none; }
+            .app-header .header-actions .status-badge { display: none; }
+            .progress-container { grid-template-columns: 1fr; gap: 12px; }
+            .progress-info { width: 100%; }
+            .progress-message { grid-column: 1; }
+            .relatorio-form { grid-template-columns: minmax(0, 1fr); }
+            .relatorio-form .full-width, .relatorio-form .form-actions { grid-column: 1; }
+        }
+        @media (max-width: 480px) {
+            .section-title { align-items: flex-start; }
+            .section-title .badge { font-size: 9px; padding: 4px 8px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .achievement-grid { grid-template-columns: minmax(0, 1fr); }
+            .progress-info { grid-template-columns: minmax(0, 1fr); }
+            .notas-disciplina-form { grid-template-columns: minmax(0, 1fr); }
+            .notas-acoes { flex-direction: column; }
+            #page-presenca .section-title > button { flex: 1 1 42%; padding-inline: 8px; }
+            #page-presenca .section-title > .btn-registro-atrasado { flex-basis: 100%; }
+            .bottom-nav .nav-item { min-width: 0; padding-inline: 2px; white-space: nowrap; font-size: clamp(7px, 2.1vw, 9px); }
+        }
+        @media (max-width: 340px) {
+            .app-header .logo h1 { display: none; }
+            .app-header .logo .icon { width: 32px; height: 32px; }
+            .bottom-nav .nav-item { font-size: 7px; }
+        }
     </style>
 </head>
 <body>
@@ -3493,8 +3482,7 @@
             <div class="logo-icon">GDA</div>
             <h1>GDA<span>.</span></h1>
             <div class="splash-message">
-                Bem-vindo(a)!<br />
-                <strong>Bora sobreviver a mais um semestre?</strong> 💪📚
+                Bem-vindo(a)!
             </div>
             <form class="auth-fields" id="authForm">
                 <input id="authUsername" type="text" autocomplete="username" placeholder="Usuário" aria-label="Usuário" required>
@@ -4206,16 +4194,6 @@
             { id: 'intercambios', label: 'Intercâmbios - Oportunidades', icon: 'fas fa-globe-americas' },
             { id: 'ingles', label: 'Estudar Inglês (30 min)', icon: 'fas fa-language' }
         ];
-        const frasesTelaInicial = [
-            { frase: '"Acredite em si mesmo e todo o resto virá naturalmente."', autor: 'The Rock' },
-            { frase: '"O sucesso é a soma de pequenos esforços repetidos dia após dia."', autor: 'Robert Collier' },
-            { frase: '"A persistência é o caminho do êxito."', autor: 'Charles Chaplin' },
-            { frase: '"Você é mais forte do que pensa, mais capaz do que imagina."', autor: 'Desconhecido' },
-            { frase: '"Cada dia é uma nova oportunidade para mudar sua vida."', autor: 'Desconhecido' },
-            { frase: '"O único lugar onde o sucesso vem antes do trabalho é no dicionário."', autor: 'Vidal Sassoon' },
-            { frase: '"Não importa o quão devagar você vá, desde que não pare."', autor: 'Confúcio' },
-            { frase: '"A educação é a arma mais poderosa que você pode usar para mudar o mundo."', autor: 'Nelson Mandela' }
-        ];
         function renderizarPaginas() {
             const container = document.getElementById('pageContainer');
             container.innerHTML = `
@@ -4226,7 +4204,7 @@
                                 <span class="greeting-icon" id="greetingEmoji">🌅</span>
                                 <div>
                                     <h1 class="greeting-title" id="greetingTitle">Bom dia, Igor!</h1>
-                                    <p class="greeting-subtitle">Hoje é uma nova oportunidade para brilhar! ✨</p>
+                                    <p class="greeting-subtitle">Seu resumo acadêmico de hoje.</p>
                                 </div>
                             </div>
                             <div class="date-info">
@@ -4244,14 +4222,8 @@
                         <span class="event-countdown-label">Contagem regressiva para 18 de dezembro de 2026</span>
                         <span class="event-countdown-value" id="decemberCountdown">Calculando...</span>
                     </div>
-                    <div class="quote-card">
-                        <i class="fas fa-quote-left quote-icon"></i>
-                        <blockquote id="dailyQuote">"Acredite em si mesmo e todo o resto virá naturalmente."</blockquote>
-                        <span class="quote-author">— <span id="quoteAuthor">The Rock</span></span>
-                        <button class="btn-new-quote" onclick="novaFrase()"><i class="fas fa-sync"></i> Nova</button>
-                    </div>
                     <div class="achievements">
-                        <h3 class="section-label" style="font-size:13px;">🏆 Conquistas de Hoje</h3>
+                        <h3 class="section-label" style="font-size:13px;">📌 Resumo de Hoje</h3>
                         <div class="achievement-grid">
                             <div class="achievement-card">
                                 <div class="achievement-icon">✅</div>
@@ -4290,7 +4262,7 @@
                                 <div class="info-item"><span class="info-label">Semanas restantes</span><span class="info-value highlight" id="semanasRestantes">0</span></div>
                                 <div class="info-item"><span class="info-label">Dias letivos restantes</span><span class="info-value" id="diasLetivos">0</span></div>
                             </div>
-                            <div class="progress-message" id="progressMessage">💪 Você está no caminho certo! Continue assim!</div>
+                            <div class="progress-message" id="progressMessage">Acompanhamento do período letivo.</div>
                         </div>
                     </div>
                 </div>
@@ -4337,7 +4309,7 @@
                     <div class="atividades-grid" id="atividadesContainer"></div>
                 </div>
                 <div class="page" id="page-notas">
-                    <div class="section-title"><i class="fas fa-graduation-cap"></i> Módulo de Notas <span class="badge">📊 Média ≥ 7.0 ou 28 pts antes do 4º BIM = Aprovado</span></div>
+                    <div class="section-title"><i class="fas fa-graduation-cap"></i> Módulo de Notas <span class="badge">Aprovação: média ≥ 7 ou 28 pts até o 3º bim</span></div>
                     <div class="notas-controles">
                         <form class="notas-disciplina-form" id="disciplinaForm">
                             <input type="text" id="novaDisciplinaNome" placeholder="Nome da disciplina" maxlength="120" required aria-label="Nome da disciplina" />
@@ -5573,7 +5545,7 @@
             notas[cod][bimestre] = valorLimpo;
             saveData('gda_notas', notas);
             if (ehMatematica && !estavaAprovado && calcularStatusNotas(notas[cod]).status === 'aprovado') {
-                celebrarConquista('Parabéns! Você passou em Matemática!');
+                celebrarConquista('Aprovado em Matemática.');
             }
             renderTurmas();
             renderNotas();
@@ -5693,7 +5665,7 @@
                 mensagemFinal = '📅 Aguardando início do semestre 2026.2 (3 de agosto)';
             } else if (agora > dataFimSemestre2) {
                 percentualFinal = 100;
-                mensagemFinal = '🎉 Semestre 2026.2 concluído! Parabéns!';
+                mensagemFinal = 'Semestre 2026.2 concluído.';
             } else {
                 const totalDias2 = Math.ceil((dataFimSemestre2 - dataInicioSemestre2) / (1000 * 60 * 60 * 24));
                 const diasPassados2 = Math.ceil((agora - dataInicioSemestre2) / (1000 * 60 * 60 * 24));
@@ -5719,14 +5691,6 @@
             if (elProgressFg) {
                 const circumference = 339.292;
                 elProgressFg.style.strokeDashoffset = circumference * (1 - percentualFinal / 100);
-            }
-            const elQuote = document.getElementById('dailyQuote');
-            const elAuthor = document.getElementById('quoteAuthor');
-            if (elQuote && !elQuote.dataset.loaded) {
-                const random = frasesTelaInicial[Math.floor(Math.random() * frasesTelaInicial.length)];
-                elQuote.textContent = random.frase;
-                if (elAuthor) elAuthor.textContent = random.autor;
-                elQuote.dataset.loaded = 'true';
             }
             atualizarBadgePresenca();
             atualizarBadgeAssuntos();
@@ -5756,7 +5720,7 @@
             const p = getPartesMaraba(now);
             if (!festaFimDeAnoDisparada && p.mes === '12' && parseInt(p.dia, 10) >= 18) {
                 festaFimDeAnoDisparada = true;
-                celebrarConquista('O ano letivo chegou ao fim! Boas festas!');
+                celebrarConquista('Ano letivo concluído.');
             }
             const countdown = document.getElementById('decemberCountdown');
             if (countdown) countdown.textContent = formatarContagemDezembro(now.getTime());
@@ -5792,13 +5756,6 @@
             const minutos = Math.floor(segundosRestantes / 60);
             const segundos = segundosRestantes % 60;
             return `${dias}d ${String(horas).padStart(2, '0')}h ${String(minutos).padStart(2, '0')}m ${String(segundos).padStart(2, '0')}s`;
-        }
-        function novaFrase() {
-            const random = frasesTelaInicial[Math.floor(Math.random() * frasesTelaInicial.length)];
-            const elQuote = document.getElementById('dailyQuote');
-            const elAuthor = document.getElementById('quoteAuthor');
-            if (elQuote) elQuote.textContent = random.frase;
-            if (elAuthor) elAuthor.textContent = random.autor;
         }
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
@@ -6146,7 +6103,6 @@
         window.atualizarPreviaNota = atualizarPreviaNota;
         window.gerarRelatorioAcademico = gerarRelatorioAcademico;
         window.alternarDisciplinaFinalizada = alternarDisciplinaFinalizada;
-        window.novaFrase = novaFrase;
         window.adicionarParticipante = adicionarParticipante;
         window.removerParticipante = removerParticipante;
         window.adicionarSubtarefa = adicionarSubtarefa;
