@@ -2064,6 +2064,19 @@
         .modal-presenca .info-row .label { color: var(--color-text-muted); }
         .modal-presenca .info-row .value { color: var(--color-text); font-weight: 600; }
         .modal-presenca .info-row .value.highlight { color: var(--color-accent); }
+        .modal-presenca .periodo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 8px 0 4px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(255, 179, 0, 0.12);
+            border: 1px solid rgba(255, 179, 0, 0.28);
+            color: var(--color-accent);
+            font-size: 11px;
+            font-weight: 700;
+        }
         .modal-presenca .justificativa-area { margin: 10px 0 12px; }
         .modal-presenca .justificativa-area label { display: block; font-size: 11px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 3px; }
         .modal-presenca .justificativa-area textarea {
@@ -3099,7 +3112,7 @@
                     <i class="fas fa-spinner fa-spin"></i> Carregando...
                 </button>
             </form>
-            <div class="versao">GDA · Gestão Digital Agregada — UI</div>
+            <div class="versao">GDA · Gestão Digital Agregada · v7.3.0</div>
         </div>
     </div>
     <div class="toast-container" id="toastContainer"></div>
@@ -3315,6 +3328,11 @@
             <div class="info-row"><span class="label">📅 Data</span><span class="value highlight" id="presencaModalData">--</span></div>
             <div class="info-row"><span class="label">👤 Aluno</span><span class="value">Igor Veras Morais</span></div>
             <div class="info-row"><span class="label">📚 Curso</span><span class="value">Controle Ambiental - 2º Sem</span></div>
+            <div class="info-row"><span class="label">🕒 Período</span><span class="value highlight" id="presencaModalPeriodo">--</span></div>
+            <div class="justificativa-area">
+                <label>✍️ Contribuição do dia *</label>
+                <textarea id="contribuicaoPresenca" placeholder="O que você fez ou contribuiu hoje?" rows="3" required></textarea>
+            </div>
             <div class="justificativa-area" id="justificativaArea" style="display:none;">
                 <label>📝 Justificativa da Falta *</label>
                 <textarea id="justificativaFalta" placeholder="Descreva o motivo da sua falta..." rows="3"></textarea>
@@ -3343,10 +3361,12 @@
                 <option value="presente">✅ Presente</option>
                 <option value="falta">❌ Falta</option>
             </select>
+            <label>✍️ Contribuição do dia *</label>
+            <textarea id="formAtrasadoContribuicao" placeholder="O que você fez ou contribuiu neste dia?" rows="3"></textarea>
             <label>📝 Justificativa *</label>
             <textarea id="formAtrasadoJustificativa" placeholder="Descreva o motivo do registro atrasado..." rows="3"></textarea>
             <div style="margin-top:6px;font-size:10px;color:var(--color-text-muted);">
-                ⚠️ Registros permitidos a partir de 03/08/2026
+                ⚠️ Jogos internos: registros permitidos de 14 a 18/12
             </div>
             <div class="modal-actions">
                 <button class="btn-cancelar" onclick="fecharModalAtrasado()">Cancelar</button>
@@ -3474,6 +3494,42 @@
         function getHoraLocal() {
             const p = getPartesMaraba();
             return `${p.hora}:${p.minuto}`;
+        }
+        function getPeriodoAtual() {
+            const p = getPartesMaraba();
+            const hora = Number(p.hora);
+            const minuto = Number(p.minuto);
+            const totalMinutos = (hora * 60) + minuto;
+            if (totalMinutos >= 480 && totalMinutos <= 720) {
+                return { codigo: 'manha', nome: 'Manhã', horario: '08:00 às 12:00' };
+            }
+            if (totalMinutos >= 780 && totalMinutos <= 1080) {
+                return { codigo: 'tarde', nome: 'Tarde', horario: '13:00 às 18:00' };
+            }
+            return null;
+        }
+        function getPeriodoPorHora(horaStr) {
+            const match = /^(\d{1,2}):(\d{2})$/.exec(horaStr || '');
+            if (!match) return null;
+            const totalMinutos = (Number(match[1]) * 60) + Number(match[2]);
+            if (totalMinutos >= 480 && totalMinutos <= 720) return 'manha';
+            if (totalMinutos >= 780 && totalMinutos <= 1080) return 'tarde';
+            return null;
+        }
+        function verificarPeriodoJogos() {
+            const p = getPartesMaraba();
+            const mes = Number(p.mes);
+            const dia = Number(p.dia);
+            if (mes !== 12 || dia < 14 || dia > 18) {
+                mostrarToast('⚠️ Os registros estão disponíveis apenas de 14 a 18 de dezembro.', 'aviso', 5000);
+                return false;
+            }
+            const periodo = getPeriodoAtual();
+            if (!periodo) {
+                mostrarToast('⚠️ Registre presença pela manhã (08:00–12:00) ou à tarde (13:00–18:00).', 'aviso', 5000);
+                return false;
+            }
+            return true;
         }
         function getDiaSemanaLocal() { return DIAS_SEMANA[getPartesMaraba().diaSemana]; }
         function formatarDataExtensaMaraba(data = new Date()) {
@@ -4011,7 +4067,9 @@
             const hoje = getDataLocal();
             const atrasadoHoje = presencasAtrasadas.find(p => p.data === hoje);
             if (atrasadoHoje) {
-                const registroNormal = presencas.find(p => p.data === hoje);
+                const periodoAtrasado = atrasadoHoje.periodo || getPeriodoPorHora(atrasadoHoje.hora);
+                const registroNormal = presencas.find(p => p.data === hoje &&
+                    ((p.periodo || getPeriodoPorHora(p.hora)) === periodoAtrasado));
                 if (registroNormal) {
                     presencasAtrasadas = presencasAtrasadas.filter(p => p.id !== atrasadoHoje.id);
                     saveData('gda_presencas_atrasadas', presencasAtrasadas);
@@ -4025,6 +4083,8 @@
                         hora: atrasadoHoje.hora,
                         tipo: atrasadoHoje.tipo,
                         justificativa: atrasadoHoje.justificativa || 'Registro atrasado',
+                        periodo: atrasadoHoje.periodo || getPeriodoPorHora(atrasadoHoje.hora),
+                        contribuicao: atrasadoHoje.contribuicao || '',
                         nome: 'Igor',
                         curso: 'Controle Ambiental - 2º Sem',
                         atestado: false
@@ -4044,9 +4104,13 @@
         }
         function verificarRegistroHoje() {
             const hoje = getDataLocal();
-            const normalHoje = presencas.find(p => p.data === hoje);
+            const periodoAtual = getPeriodoAtual();
+            const periodoAtualCodigo = periodoAtual ? periodoAtual.codigo : null;
+            const normalHoje = presencas.find(p => p.data === hoje &&
+                (p.periodo === periodoAtualCodigo || (!p.periodo && getPeriodoPorHora(p.hora) === periodoAtualCodigo)));
             if (normalHoje) return true;
-            const atrasadoHoje = presencasAtrasadas.find(p => p.data === hoje);
+            const atrasadoHoje = presencasAtrasadas.find(p => p.data === hoje &&
+                (p.periodo === periodoAtualCodigo || (!p.periodo && getPeriodoPorHora(p.hora) === periodoAtualCodigo)));
             if (atrasadoHoje) return true;
             return false;
         }
@@ -4578,9 +4642,13 @@
                 const sorted = [...presencas].sort((a,b) => new Date(b.data) - new Date(a.data));
                 container.innerHTML = sorted.map(p => {
                     const dataFormatada = new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+                    const periodoCodigo = p.periodo || getPeriodoPorHora(p.hora);
+                    const periodoNome = p.periodoNome || (periodoCodigo === 'manha' ? 'Manhã' : periodoCodigo === 'tarde' ? 'Tarde' : 'Período');
                     return `<div class="presenca-card" data-id="${p.id}">
                         <div class="header"><span class="data">📅 ${dataFormatada}</span><span class="hora">⏰ ${p.hora}</span></div>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;"><span class="tipo ${p.tipo === 'presente' ? 'presente' : 'falta'}">${p.tipo === 'presente' ? '✅' : '❌'} ${p.tipo === 'presente' ? 'Presente' : 'Falta'}</span><span style="font-size:9px;color:var(--color-text-muted);">👤 ${p.nome}</span></div>
+                        <div style="margin-top:5px;font-size:9px;color:var(--color-accent);">🕒 ${escapeHtml(periodoNome)}</div>
+                        ${p.contribuicao ? `<div class="justificativa">✍️ Contribuição: ${escapeHtml(p.contribuicao)}</div>` : ''}
                         ${p.justificativa ? `<div class="justificativa">📝 ${escapeHtml(p.justificativa)}</div>` : ''}
                         ${p.atestado ? `<div style="margin-top:3px;font-size:9px;color:var(--color-success);">📋 Atestado entregue</div>` : ''}
                         <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
@@ -4607,6 +4675,8 @@
             const sorted = [...presencasAtrasadas].sort((a,b) => new Date(b.data) - new Date(a.data));
             container.innerHTML = sorted.map(p => {
                 const dataFormatada = new Date(p.data + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+                const periodoCodigo = p.periodo || getPeriodoPorHora(p.hora);
+                const periodoNome = p.periodoNome || (periodoCodigo === 'manha' ? 'Manhã' : periodoCodigo === 'tarde' ? 'Tarde' : 'Período');
                 return `<div class="presenca-atrasada-card" data-id="${p.id}">
                     <div class="header">
                         <span class="data-hora">📅 ${dataFormatada}</span>
@@ -4617,6 +4687,8 @@
                         <span class="tipo ${p.tipo === 'presente' ? 'presente' : 'falta'}">${p.tipo === 'presente' ? '✅' : '❌'} ${p.tipo === 'presente' ? 'Presente' : 'Falta'}</span>
                         <span style="font-size:9px;color:var(--color-text-muted);">👤 ${p.usuario || 'Igor'}</span>
                     </div>
+                    <div style="margin-top:5px;font-size:9px;color:var(--color-accent);">🕒 ${escapeHtml(periodoNome)}</div>
+                    ${p.contribuicao ? `<div class="justificativa">✍️ Contribuição: ${escapeHtml(p.contribuicao)}</div>` : ''}
                     ${p.justificativa ? `<div class="justificativa">📝 ${escapeHtml(p.justificativa)}</div>` : ''}
                     <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
                         <button class="btn-excluir-atrasado" data-id="${p.id}" style="padding:3px 10px;border-radius:10px;border:1px solid var(--color-danger);background:rgba(229,57,53,0.08);color:var(--color-danger);cursor:pointer;font-size:9px;font-family:'Inter',sans-serif;min-height:28px;">🗑️ Excluir</button>
@@ -4703,6 +4775,7 @@
             document.getElementById('formAtrasadoData').value = getDataLocal();
             document.getElementById('formAtrasadoHora').value = getHoraLocal();
             document.getElementById('formAtrasadoTipo').value = 'presente';
+            document.getElementById('formAtrasadoContribuicao').value = '';
             document.getElementById('formAtrasadoJustificativa').value = '';
         }
         function fecharModalAtrasado() {
@@ -4713,27 +4786,41 @@
             const data = document.getElementById('formAtrasadoData').value;
             const hora = document.getElementById('formAtrasadoHora').value;
             const tipo = document.getElementById('formAtrasadoTipo').value;
+            const contribuicao = document.getElementById('formAtrasadoContribuicao').value.trim();
             const justificativa = document.getElementById('formAtrasadoJustificativa').value.trim();
-            if (!data || !hora || !justificativa) {
+            if (!data || !hora || !contribuicao || !justificativa) {
                 mostrarToast('⚠️ Preencha todos os campos!', 'aviso');
                 return;
             }
             const dataRegistro = new Date(data + 'T00:00:00');
-            const dataLimite = new Date('2026-08-03T00:00:00');
-            if (dataRegistro < dataLimite) {
-                mostrarToast('⚠️ Registros permitidos apenas a partir de 03/08/2026.', 'aviso');
+            const mes = dataRegistro.getMonth() + 1;
+            const dia = dataRegistro.getDate();
+            if (mes !== 12 || dia < 14 || dia > 18) {
+                mostrarToast('⚠️ Registros permitidos apenas de 14 a 18 de dezembro.', 'aviso');
+                return;
+            }
+            const periodoCodigo = getPeriodoPorHora(hora);
+            if (!periodoCodigo) {
+                mostrarToast('⚠️ Use um horário da manhã (08:00–12:00) ou da tarde (13:00–18:00).', 'aviso');
+                return;
+            }
+            const registroExistente = presencas.some(p => p.data === data &&
+                (p.periodo === periodoCodigo || (!p.periodo && getPeriodoPorHora(p.hora) === periodoCodigo))) ||
+                presencasAtrasadas.some(p => p.data === data &&
+                (p.periodo === periodoCodigo || (!p.periodo && getPeriodoPorHora(p.hora) === periodoCodigo)));
+            if (registroExistente) {
+                mostrarToast(`⚠️ Já existe um registro de ${periodoCodigo === 'manha' ? 'manhã' : 'tarde'} nesta data!`, 'aviso');
                 return;
             }
             const hoje = getDataLocal();
-            if (data === hoje && verificarRegistroHoje()) {
-                mostrarToast('⚠️ Você já tem um registro para hoje!', 'aviso');
-                return;
-            }
             const registro = {
                 id: gerarIdLocal(),
                 data: data,
                 hora: hora,
                 tipo: tipo,
+                periodo: periodoCodigo,
+                periodoNome: periodoCodigo === 'manha' ? 'Manhã' : 'Tarde',
+                contribuicao: contribuicao,
                 justificativa: justificativa,
                 usuario: 'Igor',
                 registrado_em: getDataLocal()
@@ -4809,11 +4896,16 @@
             if (!verificarDiaSemana()) {
                 return;
             }
+            if (!verificarPeriodoJogos()) {
+                return;
+            }
             if (verificarRegistroHoje()) {
-                mostrarToast('⚠️ Você já tem um registro de presença para hoje!', 'aviso');
+                const periodo = getPeriodoAtual();
+                mostrarToast(`⚠️ Você já tem um registro de ${periodo.nome.toLowerCase()} hoje!`, 'aviso');
                 return;
             }
             tipoPresencaAtual = tipo;
+            const periodo = getPeriodoAtual();
             const modal = document.getElementById('modalPresencaOverlay');
             const icon = document.getElementById('presencaModalIcon');
             const title = document.getElementById('presencaModalTitle');
@@ -4836,7 +4928,9 @@
                 btnConfirmar.innerHTML = '<i class="fas fa-times"></i> Confirmar Falta';
             }
             document.getElementById('presencaModalData').textContent = formatarDataExtensaMaraba(new Date());
+            document.getElementById('presencaModalPeriodo').textContent = `${periodo.nome} · ${periodo.horario}`;
             document.getElementById('justificativaFalta').value = '';
+            document.getElementById('contribuicaoPresenca').value = '';
             modal.classList.add('open');
             document.body.style.overflow = 'hidden';
             atualizarRelogioModal();
@@ -4860,10 +4954,20 @@
         }
         function confirmarPresenca() {
             const dataStr = getDataLocal();
-            const horaStr = '00:00';
-            if (verificarRegistroHoje()) {
-                mostrarToast('⚠️ Você já tem um registro de presença para hoje!', 'aviso');
+            const horaStr = getHoraLocal();
+            const periodo = getPeriodoAtual();
+            if (!verificarPeriodoJogos()) {
                 fecharModalPresenca();
+                return;
+            }
+            if (verificarRegistroHoje()) {
+                mostrarToast(`⚠️ Você já tem um registro de ${periodo.nome.toLowerCase()} hoje!`, 'aviso');
+                fecharModalPresenca();
+                return;
+            }
+            const contribuicao = document.getElementById('contribuicaoPresenca').value.trim();
+            if (!contribuicao) {
+                mostrarToast('⚠️ Por favor, informe sua contribuição do dia.', 'aviso');
                 return;
             }
             let justificativa = '';
@@ -4876,6 +4980,9 @@
                 data: dataStr,
                 hora: horaStr,
                 tipo: tipoPresencaAtual,
+                periodo: periodo.codigo,
+                periodoNome: periodo.nome,
+                contribuicao: contribuicao,
                 justificativa: justificativa,
                 nome: 'Igor',
                 curso: 'Controle Ambiental - 2º Sem',
@@ -4893,13 +5000,20 @@
         }
         function atualizarStatusPresenca() {
             const hoje = getDataLocal();
-            let registroHoje = presencas.find(p => p.data === hoje);
+            const periodoAtual = getPeriodoAtual();
+            const periodoCodigo = periodoAtual ? periodoAtual.codigo : null;
+            let registroHoje = presencas.find(p => p.data === hoje &&
+                (p.periodo === periodoCodigo || (!p.periodo && getPeriodoPorHora(p.hora) === periodoCodigo)));
             if (!registroHoje) {
-                const atrasadoHoje = presencasAtrasadas.find(p => p.data === hoje);
+                const atrasadoHoje = presencasAtrasadas.find(p => p.data === hoje &&
+                    (p.periodo === periodoCodigo || (!p.periodo && getPeriodoPorHora(p.hora) === periodoCodigo)));
                 if (atrasadoHoje) {
                     registroHoje = {
                         tipo: atrasadoHoje.tipo,
                         hora: atrasadoHoje.hora,
+                        periodo: atrasadoHoje.periodo || getPeriodoPorHora(atrasadoHoje.hora),
+                        periodoNome: atrasadoHoje.periodoNome,
+                        contribuicao: atrasadoHoje.contribuicao,
                         justificativa: atrasadoHoje.justificativa,
                         atestado: false,
                         atrasado: true
@@ -4912,7 +5026,10 @@
                 const emoji = registroHoje.tipo === 'presente' ? '✅' : '❌';
                 const texto = registroHoje.tipo === 'presente' ? 'Presente' : 'Falta';
                 const atrasadoTag = registroHoje.atrasado ? ' ⏳' : '';
+                const periodoNome = registroHoje.periodoNome || (registroHoje.periodo === 'manha' ? 'Manhã' : registroHoje.periodo === 'tarde' ? 'Tarde' : '');
                 display.innerHTML = `<span class="status-presenca ${registroHoje.tipo === 'presente' ? 'presente' : 'falta'}">${emoji} ${texto} às ${registroHoje.hora}${atrasadoTag}</span>
+                    ${periodoNome ? `<br><span style="font-size:7px;color:var(--color-accent);">🕒 ${escapeHtml(periodoNome)}</span>` : ''}
+                    ${registroHoje.contribuicao ? `<br><span style="font-size:7px;color:var(--color-text-muted);opacity:0.6;">✍️ ${escapeHtml(registroHoje.contribuicao)}</span>` : ''}
                     ${registroHoje.justificativa ? `<br><span style="font-size:7px;color:var(--color-text-muted);opacity:0.6;">📝 ${escapeHtml(registroHoje.justificativa)}</span>` : ''}
                     ${registroHoje.atestado ? `<br><span style="font-size:7px;color:var(--color-success);">📋 Atestado</span>` : ''}`;
                 if (headerBadge) {
