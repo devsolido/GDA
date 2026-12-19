@@ -3777,7 +3777,7 @@
         let frequencias = normalizarColecao(loadData('gda_frequencias', []));
         let notas = normalizarMapa(loadData('gda_notas', {}));
         const filasDeSincronizacao = new Map();
-        const DATA_ALVO_DEZEMBRO = Date.parse('2026-12-18T00:00:00-03:00');
+        const DATA_INICIO_20271 = '2027-01-20';
         let turmas = [];
         let semestreAtual = normalizarMapa(loadData('gda_semestre_atual', {}));
         let disciplinasFinalizadas = normalizarMapa(loadData('gda_disciplinas_finalizadas', {}));
@@ -3854,6 +3854,20 @@
             return `${p.ano}-${p.mes}-${p.dia}`;
         }
         function getDataLocal() { return getDataMaraba(); }
+        function contarDiasLetivosSegundaASexta(dataInicio, dataFim) {
+            const inicio = new Date(`${dataInicio}T00:00:00-03:00`);
+            const fim = new Date(`${dataFim}T00:00:00-03:00`);
+            if (Number.isNaN(inicio.getTime()) || Number.isNaN(fim.getTime()) || inicio > fim) return 0;
+
+            let total = 0;
+            const atual = new Date(inicio);
+            while (atual <= fim) {
+                const diaSemana = atual.getDay();
+                if (diaSemana >= 1 && diaSemana <= 5) total++;
+                atual.setDate(atual.getDate() + 1);
+            }
+            return total;
+        }
         function getHoraLocal() {
             const p = getPartesMaraba();
             return `${p.hora}:${p.minuto}`;
@@ -4217,10 +4231,6 @@
                             <span class="time" id="clockHeroTime">00:00</span>
                             <span class="seconds" id="clockHeroSeconds">00</span>
                         </div>
-                    </div>
-                    <div class="event-countdown" role="timer" aria-live="off">
-                        <span class="event-countdown-label">Contagem regressiva para 18 de dezembro de 2026</span>
-                        <span class="event-countdown-value" id="decemberCountdown">Calculando...</span>
                     </div>
                     <div class="achievements">
                         <h3 class="section-label" style="font-size:13px;">📌 Resumo de Hoje</h3>
@@ -5660,7 +5670,24 @@
             const agora = new Date();
             let percentualFinal = 0, mensagemFinal = '', semanasPassadasFinal = 0, semanasRestantesFinal = 0, diasRestantesFinal = 0;
             if (semestre20271) {
-                mensagemFinal = '📅 Cadastre o calendário letivo de 2027.1 para acompanhar o progresso.';
+                const hojeMaraba = getDataMaraba(agora);
+                const totalSemanas20271 = 18;
+                const totalDias20271 = totalSemanas20271 * 5;
+                if (hojeMaraba < DATA_INICIO_20271) {
+                    semanasRestantesFinal = totalSemanas20271;
+                    diasRestantesFinal = totalDias20271;
+                    mensagemFinal = '📅 Contagem letiva começa em 20 de janeiro de 2027.';
+                } else {
+                    diasRestantesFinal = contarDiasLetivosSegundaASexta(DATA_INICIO_20271, hojeMaraba);
+                    const diasCursados = diasRestantesFinal;
+                    diasRestantesFinal = Math.max(0, totalDias20271 - diasCursados);
+                    semanasPassadasFinal = Math.min(totalSemanas20271, Math.floor(diasCursados / 5));
+                    semanasRestantesFinal = Math.max(0, totalSemanas20271 - semanasPassadasFinal);
+                    percentualFinal = Math.min(100, Math.round((diasCursados / totalDias20271) * 100));
+                    mensagemFinal = diasRestantesFinal === 0
+                        ? 'Semestre 2027.1 concluído.'
+                        : `📈 ${percentualFinal}% do 2027.1 concluído`;
+                }
             } else if (agora < dataInicioSemestre2) {
                 mensagemFinal = '📅 Aguardando início do semestre 2026.2 (3 de agosto)';
             } else if (agora > dataFimSemestre2) {
@@ -5676,7 +5703,9 @@
                 semanasRestantesFinal = Math.max(0, totalSemanas2 - semanasPassadasFinal);
             }
             const hojeMaraba = getDataMaraba(agora);
-            diasRestantesFinal = semestre20271 ? 0 : diasLetivos20262.filter(data => data >= hojeMaraba).length;
+            if (!semestre20271) {
+                diasRestantesFinal = diasLetivos20262.filter(data => data >= hojeMaraba).length;
+            }
             const elSemanaCursadas = document.getElementById('semanasCursadas');
             const elSemanaRestantes = document.getElementById('semanasRestantes');
             const elDiasLetivos = document.getElementById('diasLetivos');
@@ -5722,9 +5751,6 @@
                 festaFimDeAnoDisparada = true;
                 celebrarConquista('Ano letivo concluído.');
             }
-            const countdown = document.getElementById('decemberCountdown');
-            if (countdown) countdown.textContent = formatarContagemDezembro(now.getTime());
-
             // Tela de login: apenas a data (sem relógio); atualiza sozinha na virada do dia
             const loginAccessDate = document.getElementById('loginAccessDate');
             if (loginAccessDate) {
@@ -5745,17 +5771,6 @@
 
             const modal = document.getElementById('modalPresencaOverlay');
             if (modal && modal.classList.contains('open')) atualizarRelogioModal();
-        }
-        function formatarContagemDezembro(agora) {
-            let segundosRestantes = Math.max(0, Math.floor((DATA_ALVO_DEZEMBRO - agora) / 1000));
-            if (segundosRestantes === 0) return 'Chegou o dia 18 de dezembro!';
-            const dias = Math.floor(segundosRestantes / 86400);
-            segundosRestantes %= 86400;
-            const horas = Math.floor(segundosRestantes / 3600);
-            segundosRestantes %= 3600;
-            const minutos = Math.floor(segundosRestantes / 60);
-            const segundos = segundosRestantes % 60;
-            return `${dias}d ${String(horas).padStart(2, '0')}h ${String(minutos).padStart(2, '0')}m ${String(segundos).padStart(2, '0')}s`;
         }
         function showPage(pageId) {
             document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
